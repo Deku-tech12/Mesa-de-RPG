@@ -24,14 +24,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Instalar plataforma e ferramentas Android
         run: |
-          yes | sdkmanager --licenses
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Preparar projeto Capacitor
