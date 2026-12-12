@@ -25,13 +25,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar plataforma e ferramentas Android
+      # Os runners do GitHub já incluem o Android SDK. Não usamos
+      # android-actions/setup-android, que estava falhando nesta etapa.
+      - name: Preparar Android SDK instalado no GitHub
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME" || (echo "ANDROID SDK não encontrado no runner" && exit 1)
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
+          test -x "$SDKMANAGER" || (echo "sdkmanager não encontrado" && exit 1)
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Preparar projeto Capacitor
         run: |
